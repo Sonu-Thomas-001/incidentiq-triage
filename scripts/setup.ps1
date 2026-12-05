@@ -1,9 +1,7 @@
 # One-shot local setup (Windows PowerShell). Run from the repo root:
-#   .\scripts\setup.ps1 [-DemoPassword <pw>] [-Train] [-SkipFrontend]
-# -Train downloads the public datasets and trains the models (several minutes).
+#   .\scripts\setup.ps1 [-DemoPassword <pw>] [-SkipFrontend]
 param(
     [string]$DemoPassword = "",
-    [switch]$Train,
     [switch]$SkipFrontend
 )
 $ErrorActionPreference = "Stop"
@@ -13,7 +11,7 @@ Set-Location $root
 if (-not (Test-Path backend\.venv)) { python -m venv backend\.venv }
 $py = Join-Path $root "backend\.venv\Scripts\python.exe"
 & $py -m pip install --upgrade pip | Out-Null
-& $py -m pip install -r requirements-lock.txt
+& $py -m pip install -r backend\requirements-dev.txt
 
 if (-not (Test-Path backend\.env)) { Copy-Item .env.example backend\.env }
 if ($DemoPassword) { $env:DEMO_PASSWORD = $DemoPassword }
@@ -23,12 +21,6 @@ Push-Location backend
 & $py -m app.db.seed
 Pop-Location
 
-if ($Train) {
-    Push-Location ml
-    $env:PYTHONPATH = "src"
-    & $py -m incidentiq_ml all
-    Pop-Location
-}
 if (-not $SkipFrontend) {
     Push-Location frontend
     npm ci

@@ -1,6 +1,6 @@
 # ServiceNow integration
 
-The adapter targets a **user-owned ServiceNow Personal Developer Instance** through the Table API. It is optional, off by default, and has been verified only against test fakes (`httpx.MockTransport` and a fake client in `backend/tests`), not yet against a live instance. ServiceNow is the project's only data source: incidents are pulled from your own instance (`python -m incidentiq_ml servicenow-pull`, then `servicenow-train`). Training needs at least 150 labelled incidents and 2 classes with 20+ rows each; otherwise the task is skipped and triage stays NOT_READY. Pulled data is git-ignored and never committed. Admins can create local teams from ServiceNow groups (`POST /integrations/servicenow/assignment-groups/import`).
+The adapter targets a **user-owned ServiceNow Personal Developer Instance** through the Table API. It is optional, off by default, and has been verified only against test fakes (`httpx.MockTransport` and a fake client in `backend/tests`), not yet against a live instance. ServiceNow is the project's only data source: assigned incidents are indexed into a local Chroma store (`POST /integrations/servicenow/rag/index`) and used as retrieval evidence. With fewer than 20 indexed tickets triage stays NOT_READY. Pulled data is git-ignored and never committed. Admins can create local teams from ServiceNow groups (`POST /integrations/servicenow/assignment-groups/import`).
 
 ## Modes
 
@@ -79,14 +79,14 @@ and runs the triage workflow with the ticket's impact/urgency. Gemini is never c
 
 - Default outcome: the incident waits in `NEEDS_REVIEW` with a recommendation for an analyst.
 - With `AUTOPILOT_AUTO_ASSIGN=true` **and** `ROUTING_ENABLED=true`, an incident is assigned locally only
-  if the routing policy returns `PROPOSE_ASSIGNMENT` (calibrated confidence above both thresholds,
-  models trained on ServiceNow data, team maps to a local team). The decision is attributed to the
+  if the routing policy returns `PROPOSE_ASSIGNMENT` (retrieval agreement above both thresholds,
+  real-provenance data, team maps to a local team). The decision is attributed to the
   inactive system user `autopilot@system.local` and audited (`AUTOPILOT_AUTO_ASSIGNED`).
 - The autopilot never PATCHes ServiceNow. Writing the group back still needs the preview and
   typed-host confirmation flow.
 - Admin can run one cycle via `POST /integrations/servicenow/autopilot/run`; status is at
   `GET /integrations/servicenow/autopilot`.
-- Thresholds are not validated on independent data and the models are trained largely on
+- Thresholds are not validated on independent data and the index is largely
   template-generated seed tickets, so treat auto-assignment as a demonstration.
 
 ## Reliability

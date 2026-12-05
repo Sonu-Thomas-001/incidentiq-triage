@@ -25,11 +25,6 @@ node_modules/
 dist/
 .vite/
 
-# ML artifacts and data (keep folder structure only)
-ml/data/raw/*
-ml/data/processed/*
-ml/artifacts/*
-!**/.gitkeep
 
 # OS / editor
 .DS_Store

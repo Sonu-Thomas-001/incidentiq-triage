@@ -1,6 +1,6 @@
-"""Read-only summaries of offline evaluation results written by the ML pipeline.
+"""Read-only summaries of offline evaluation results written by the RAG evaluation script.
 
-The source files (`docs/report/results/*.json`) are measured outputs of `ml/`; nothing is computed
+The source files are the measured outputs of `python -m app.scripts.rag_eval`; nothing is computed
 or invented here. Files are parsed defensively and malformed ones are skipped.
 """
 

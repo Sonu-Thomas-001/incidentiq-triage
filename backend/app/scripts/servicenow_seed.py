@@ -1,24 +1,52 @@
-"""Create SYNTHETIC training incidents in YOUR OWN ServiceNow developer instance (writes!).
+"""Create SYNTHETIC incidents in YOUR OWN ServiceNow developer instance (writes!).
 
-A fresh developer instance holds too few incidents to train on. This script POSTs generated
-incidents to the Table API so the normal `servicenow-pull` / `servicenow-train` flow has data.
+    python -m app.scripts.servicenow_seed [--count 300] [--unseed] [--apply --confirm-host HOST]
+
+A fresh developer instance holds too few incidents for retrieval to be useful. This script POSTs
+generated incidents to the Table API; the app then indexes them like any other ticket.
 
 Safety:
 - Dry run by default; nothing is sent without `--apply` AND `--confirm-host <instance host>`.
 - Only creates `incident` rows; never updates or deletes existing ones.
 - Every created row carries correlation_id `incidentiq-seed-NNNN`, so the run is idempotent and
   `unseed` can remove exactly these rows (and nothing else).
-- The text is template-generated, NOT real operations data. Models trained on it measure how well
-  they recover the generator's category/team mapping; report them as such.
+- The text is template-generated, NOT real operations data. Scores on it measure how well the
+  method recovers the generator's category/team mapping; report them as such.
 """
 
 from __future__ import annotations
 
+import argparse
+import json
 import random
 import time
 from urllib.parse import urlsplit
 
-from .servicenow_data import ServiceNowPullError, _config
+import httpx
+
+from app.core.config import get_settings
+
+
+class ServiceNowPullError(RuntimeError):
+    pass
+
+
+def _config() -> tuple[str, tuple[str, str]]:
+    s = get_settings()
+    url, user = s.servicenow_instance_url or "", s.servicenow_username or ""
+    pwd = s.servicenow_password.get_secret_value() if s.servicenow_password else ""
+    if not (url and user and pwd):
+        raise ServiceNowPullError(
+            "Set SERVICENOW_INSTANCE_URL, SERVICENOW_USERNAME and SERVICENOW_PASSWORD in backend/.env"
+        )
+    parts = urlsplit(url if "//" in url else f"https://{url}")
+    host = parts.hostname or ""
+    if parts.scheme != "https" or not host.endswith(".service-now.com"):
+        raise ServiceNowPullError(
+            "SERVICENOW_INSTANCE_URL must be https://<instance>.service-now.com"
+        )
+    return f"https://{host}", (user, pwd)
+
 
 MARKER = "incidentiq-seed-"
 MAX_COUNT = 600
@@ -298,25 +326,25 @@ def build(count: int) -> list[dict[str, str]]:
 
 
 def _session():
-    import requests
-
     base, auth = _config()
-    s = requests.Session()
-    s.auth = auth
-    s.headers.update({"Accept": "application/json", "Content-Type": "application/json"})
+    s = httpx.Client(auth=auth, headers={"Accept": "application/json"}, follow_redirects=False)
     return s, base
 
 
 def _call(s, method: str, url: str, **kw):
     for attempt in range(4):
-        r = s.request(method, url, timeout=30, allow_redirects=False, **kw)
+        r = s.request(method, url, timeout=30, **kw)
         if r.status_code == 429 or (r.status_code >= 500 and method == "GET"):
             time.sleep(min(float(r.headers.get("Retry-After", 2**attempt)), 30))
             continue
         if r.status_code in (401, 403):
-            raise ServiceNowPullError(f"ServiceNow rejected the credentials/permissions (HTTP {r.status_code})")
+            raise ServiceNowPullError(
+                f"ServiceNow rejected the credentials/permissions (HTTP {r.status_code})"
+            )
         if r.status_code >= 400:
-            raise ServiceNowPullError(f"ServiceNow returned HTTP {r.status_code} for {method} {url.split('/api/')[-1]}")
+            raise ServiceNowPullError(
+                f"ServiceNow returned HTTP {r.status_code} for {method} {url.split('/api/')[-1]}"
+            )
         return r
     raise ServiceNowPullError("ServiceNow kept failing or rate-limiting")
 
@@ -349,7 +377,11 @@ def _group_ids(s, base: str) -> dict[str, str]:
         s,
         "GET",
         f"{base}/api/now/table/sys_user_group",
-        params={"sysparm_fields": "sys_id,name", "sysparm_limit": 500, "sysparm_query": "active=true"},
+        params={
+            "sysparm_fields": "sys_id,name",
+            "sysparm_limit": 500,
+            "sysparm_query": "active=true",
+        },
     )
     return {g["name"]: g["sys_id"] for g in r.json().get("result", [])}
 
@@ -382,7 +414,9 @@ def seed(count: int = 300, apply: bool = False, confirm_host: str = "") -> dict:
         "applied": False,
     }
     if not apply:
-        plan["note"] = f"Dry run. To create {len(todo)} incidents re-run with --apply --confirm-host {host}"
+        plan["note"] = (
+            f"Dry run. To create {len(todo)} incidents re-run with --apply --confirm-host {host}"
+        )
         return plan
     if confirm_host != host:
         raise ServiceNowPullError(f"--confirm-host must equal the target instance host ({host})")
@@ -402,7 +436,9 @@ def unseed(apply: bool = False, confirm_host: str = "") -> dict:
     rows = _existing(s, base)
     out = {"instance_host": host, "matching": len(rows), "applied": False}
     if not apply:
-        out["note"] = f"Dry run. To delete {len(rows)} seeded incidents re-run with --apply --confirm-host {host}"
+        out["note"] = (
+            f"Dry run. To delete {len(rows)} seeded incidents re-run with --apply --confirm-host {host}"
+        )
         return out
     if confirm_host != host:
         raise ServiceNowPullError(f"--confirm-host must equal the target instance host ({host})")
@@ -410,3 +446,20 @@ def unseed(apply: bool = False, confirm_host: str = "") -> dict:
         _call(s, "DELETE", f"{base}/api/now/table/incident/{sys_id}")
     out.update(applied=True, deleted=len(rows))
     return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--count", type=int, default=300)
+    ap.add_argument(
+        "--unseed", action="store_true", help="delete only the rows this script created"
+    )
+    ap.add_argument("--apply", action="store_true", help="really write (default is a dry run)")
+    ap.add_argument("--confirm-host", default="", help="must equal the instance host")
+    a = ap.parse_args()
+    result = unseed(a.apply, a.confirm_host) if a.unseed else seed(a.count, a.apply, a.confirm_host)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

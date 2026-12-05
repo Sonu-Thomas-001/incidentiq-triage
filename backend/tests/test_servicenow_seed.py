@@ -1,7 +1,7 @@
 import pytest
 
-from incidentiq_ml import servicenow_seed as S
-from incidentiq_ml.servicenow_data import ServiceNowPullError
+from app.scripts import servicenow_seed as S
+from app.scripts.servicenow_seed import ServiceNowPullError
 
 
 def test_build_is_deterministic_balanced_and_unique():

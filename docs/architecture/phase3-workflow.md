@@ -1,6 +1,6 @@
 # Phase 3: LangGraph workflow and ServiceNow integration
 
-Supervised ML (Phase 2) remains the only source of predictions. Phase 3 wraps it in a controlled,
+The AI + RAG recommender (`rag_service`) is the only source of predictions. The workflow wraps it in a controlled,
 auditable workflow and adds optional, off-by-default integrations. Everything works offline with no
 credentials.
 
@@ -36,9 +36,9 @@ Incident lifecycle: `NEW -> TRIAGE_PENDING -> NEEDS_REVIEW` (workflow run) then 
 |---|---|---|
 | intake | Load incident, check optimistic version, compute idempotency key | Same text + inputs + model versions + routing config = replay, no new side effects |
 | validate_input | Text length, impact/urgency (falls back to imported ServiceNow snapshot) | Issues are recorded and force review |
-| ml_prediction | `ml_service.predict` | Retries transient `OSError`; any other fault degrades to `NOT_READY` |
-| priority_policy | Deterministic impact x urgency policy | Not an ML prediction |
-| explanation_retrieval | Linear feature contributions from the model | |
+| ml_prediction | `rag_service.predict` (Chroma retrieval + Gemini decision) | Retries transient `OSError`; any other fault degrades to `NOT_READY` |
+| priority_policy | Deterministic impact x urgency policy | Not an AI prediction |
+| explanation_retrieval | Similar tickets and rationale from retrieval | |
 | gemini_assist | Optional summary / extraction / missing info | Never feeds routing; failure is non-fatal |
 | routing_policy | Per-task thresholds and eligibility | Best case is `PROPOSE_ASSIGNMENT` (fast approval) |
 | human_review | Persist prediction, move to `NEEDS_REVIEW` | |
@@ -48,15 +48,14 @@ Incident lifecycle: `NEW -> TRIAGE_PENDING -> NEEDS_REVIEW` (workflow run) then 
 ## Routing policy
 
 `ROUTING_ENABLED=false` by default. When enabled, a task passes only if the model is available,
-trained on real (non-demo) data, reports a *calibrated* probability, and meets its threshold
+has real provenance, reports retrieval agreement, and meets its threshold
 (`ROUTING_THRESHOLD_CATEGORY`, `ROUTING_THRESHOLD_TEAM`); the team label must map to a local team
 and the priority policy inputs must exist. Even then the result is a proposal; `auto_assign` is
-always `false`. Thresholds are configuration, **not validated guarantees**. With the current
-artifacts the team model is trained on synthetic data, so no proposal is ever eligible.
+always `false`. Thresholds are configuration, **not validated guarantees**. Routing stays off until you enable it.
 
 ## Gemini (optional)
 
-Requires `GEMINI_ENABLED=true`, `GOOGLE_API_KEY`, and a per-request `use_gemini=true`. Non-synthetic
+Requires `GEMINI_ENABLED=true` and Vertex ADC (or `GOOGLE_API_KEY`), and a per-request `use_gemini=true`. Non-synthetic
 incidents additionally need `external_data_consent=true`. Text is redacted (email, URL, IP, phone,
 secret-like tokens), truncated to `GEMINI_MAX_INPUT_CHARS`, and sent as delimited data with an
 injection-aware prompt. Only summary, extracted fields and missing-information hints are requested;
@@ -109,7 +108,7 @@ are untouched and the sync can be retried. Inference endpoints never write to Se
   incidents). Redaction is pattern-based and cannot catch all personal data.
 - ServiceNow: credentials are server-side `SecretStr`; imported text is stored locally and visible to
   local staff. Basic auth is used for a developer instance; prefer OAuth for anything real.
-- Not verified against a live instance: the client is tested against `httpx.MockTransport` and the
+- The client is unit-tested against `httpx.MockTransport` and the
   in-memory mock only.
 
 ## Demo (offline, mock ServiceNow)

@@ -23,15 +23,8 @@ jobs:
           cache-dependency-path: backend/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
-      - run: black --check . --exclude "alembic/versions"
+      - run: black --check . --extend-exclude "alembic/versions"
       - run: alembic upgrade head
         env:
           DATABASE_URL: sqlite:///./ci.db
       - run: python -m pytest
-      - name: ML package (lint + tests)
-        working-directory: ml
-        run: |
-          pip install -r requirements.txt
-          ruff check .
-          black --check .
-          python -m pytest
