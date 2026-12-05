@@ -1,5 +1,0 @@
--r ../backend/requirements.txt
-matplotlib>=3.8
-scipy>=1.11
-pyarrow>=15
-requests>=2.31
