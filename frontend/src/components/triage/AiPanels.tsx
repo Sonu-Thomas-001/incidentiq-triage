@@ -47,20 +47,26 @@ export function DemoBanner({ message }: { message?: string }) {
   );
 }
 
-function Features({ features }: { features: unknown }) {
-  const rows = asArr(features)
+function SimilarIncidents({ items }: { items: unknown }) {
+  const rows = asArr(items)
     .map(asRec)
     .filter((r): r is Rec => !!r)
-    .slice(0, 6);
-  if (!rows.length) return <p className="text-xs text-slate-500">No influential features reported.</p>;
+    .slice(0, 5);
+  if (!rows.length) return <p className="text-xs text-slate-500">No similar incidents reported.</p>;
   return (
-    <ul className="space-y-1" aria-label="Influential features">
+    <ul className="space-y-1" aria-label="Similar past incidents">
       {rows.map((r, i) => {
-        const w = numv(r.contribution) ?? numv(r.weight) ?? numv(r.score);
+        const sim = numv(r.similarity);
         return (
-          <li key={i} className="flex items-center justify-between rounded-lg bg-slate-50 px-2 py-1 text-xs">
-            <span className="font-mono">{str(r.feature) ?? str(r.name) ?? "feature"}</span>
-            {w !== null && <span className={w >= 0 ? "text-teal-700" : "text-rose-600"}>{w.toFixed(3)}</span>}
+          <li key={i} className="rounded-lg bg-slate-50 px-2 py-1 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono">{str(r.number) ?? "—"}</span>
+              <span className="text-slate-600">
+                {str(r.team) ?? "—"}
+                {sim !== null && ` · ${pct(sim, 0)} similar`}
+              </span>
+            </div>
+            {str(r.text) && <p className="mt-0.5 line-clamp-2 text-slate-500">{str(r.text)}</p>}
           </li>
         );
       })}
@@ -78,7 +84,7 @@ function TaskOutput({ label, out }: { label: string; out: Rec | null }) {
     );
   }
   const conf = numv(out.confidence);
-  const kind = str(out.confidence_kind);
+  const decidedBy = str(out.decided_by);
   return (
     <div className="space-y-2 rounded-xl bg-sky-50/60 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -90,35 +96,35 @@ function TaskOutput({ label, out }: { label: string; out: Rec | null }) {
           {conf !== null ? (
             <>
               <p className="text-sm font-semibold">{pct(conf, 0)}</p>
-              <p className="text-slate-500">{kind ?? "confidence"}</p>
+              <p className="text-slate-500">retrieval agreement</p>
             </>
           ) : (
-            <p className="text-slate-500">No calibrated confidence</p>
+            <p className="text-slate-500">No retrieval agreement</p>
           )}
         </div>
       </div>
       <p className="text-[11px] text-slate-500">
-        Model {str(out.model_version) ?? "—"} · {str(out.provenance) ?? "unknown"} data · {str(out.explanation_method) ?? "no explanation method"}
+        {decidedBy === "gemini" ? "Chosen by Gemini from the retrieved tickets" : "Similarity-weighted vote of the retrieved tickets"} ·{" "}
+        {str(out.model_version) ?? "—"}
       </p>
-      <Features features={out.explanation_features} />
+      {str(out.rationale) && <p className="text-xs text-slate-700">{str(out.rationale)}</p>}
+      <SimilarIncidents items={out.similar_incidents} />
     </div>
   );
 }
 
 export function MlPanel({ ml }: { ml: Rec | null }) {
   const outputs = asRec(ml?.outputs);
-  const demo = ml?.is_demo === true;
   return (
     <Panel
       icon={<Brain className="h-4 w-4 text-sky-600" aria-hidden />}
-      title="ML prediction"
+      title="AI + RAG recommendation"
       tone="sky"
-      badge={<Badge tone={demo ? "violet" : "sky"}>{str(ml?.status) ?? "UNKNOWN"}</Badge>}
+      badge={<Badge tone="sky">{str(ml?.status) ?? "UNKNOWN"}</Badge>}
     >
-      {demo && <DemoBanner />}
       {ml?.status === "NOT_READY" && (
         <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Trained models are not available on the server. No prediction was fabricated.
+          Retrieval index or Gemini is unavailable, or no similar past incident was found. No recommendation was fabricated.
         </p>
       )}
       <TaskOutput label="Category" out={asRec(outputs?.category)} />
@@ -127,6 +133,7 @@ export function MlPanel({ ml }: { ml: Rec | null }) {
     </Panel>
   );
 }
+
 
 export function PolicyPanel({ ml, priorityInputs }: { ml: Rec | null; priorityInputs: Rec | null }) {
   const priority = asRec(asRec(ml?.outputs)?.priority);
@@ -246,12 +253,11 @@ export function RoutingPanel({ routing }: { routing: Rec | null }) {
 export function uncertaintyWarnings(ml: Rec | null, routing: Rec | null, inputIssues: unknown[]): string[] {
   const out: string[] = [];
   const outputs = asRec(ml?.outputs);
-  if (ml?.is_demo === true) out.push("Model output is from synthetic demo data.");
   for (const task of ["category", "team"] as const) {
     const o = asRec(outputs?.[task]);
-    if (o && o.available !== false && numv(o.confidence) === null) out.push(`No calibrated confidence for ${task}.`);
+    if (o && o.available !== false && numv(o.confidence) === null) out.push(`No retrieval agreement for ${task}.`);
     const c = numv(o?.confidence);
-    if (c !== null && c < 0.6) out.push(`Low ${task} confidence (${pct(c, 0)}).`);
+    if (c !== null && c < 0.6) out.push(`Low ${task} agreement among similar tickets (${pct(c, 0)}).`);
   }
   for (const i of inputIssues) {
     const r = asRec(i);

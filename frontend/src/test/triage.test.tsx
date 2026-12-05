@@ -13,11 +13,11 @@ const teams = [
 ];
 
 const demoMl = {
-  status: "DEMO",
-  is_demo: true,
+  status: "MODEL",
+  is_demo: false,
   outputs: {
-    category: { available: true, label: "Network", confidence: 0.91, confidence_kind: "calibrated_probability", model_version: "cat-1", provenance: "real", explanation_method: "linear coefficients", explanation_features: [{ feature: "vpn", contribution: 1.2 }] },
-    team: { available: true, label: "Network Operations", confidence: 0.55, confidence_kind: "calibrated_probability", model_version: "team-1", provenance: "synthetic-demo", explanation_features: [] },
+    category: { available: true, label: "Network", confidence: 0.91, confidence_kind: "retrieval_agreement", model_version: "rag-1", provenance: "real", decided_by: "gemini", rationale: "Neighbours mention VPN.", similar_incidents: [{ number: "INC001", team: "Network Operations", similarity: 0.88, text: "VPN drops" }] },
+    team: { available: true, label: "Network Operations", confidence: 0.55, confidence_kind: "retrieval_agreement", model_version: "rag-1", provenance: "real", decided_by: "retrieval_vote", similar_incidents: [] },
     priority: { available: true, label: "P2", evidence: "impact=2, urgency=2" },
   },
   disclaimer: "Recommendation only.",
@@ -42,21 +42,22 @@ const run = (over = {}) => ({
 });
 
 describe("triage panels keep sources distinct", () => {
-  it("labels demo ML output and never invents confidence", () => {
+  it("shows retrieval evidence and never invents confidence", () => {
     renderApp(<MlPanel ml={{ ...demoMl, outputs: { ...demoMl.outputs, team: { available: true, label: "X" } } }} />, { role: "ADMIN" });
-    expect(screen.getByText(/DEMO output/)).toBeInTheDocument();
-    expect(screen.getByText("No calibrated confidence")).toBeInTheDocument();
+    expect(screen.getByText("No retrieval agreement")).toBeInTheDocument();
     expect(screen.getByText("91%")).toBeInTheDocument();
+    expect(screen.getByText("INC001")).toBeInTheDocument();
+    expect(screen.getByText("Neighbours mention VPN.")).toBeInTheDocument();
   });
 
   it("shows NOT_READY without fabricating a prediction", () => {
-    const ml = { status: "NOT_READY", is_demo: false, outputs: { category: { available: false, reason: "model missing" }, team: { available: false, reason: "model missing" } } };
+    const ml = { status: "NOT_READY", is_demo: false, outputs: { category: { available: false, reason: "index empty" }, team: { available: false, reason: "index empty" } } };
     renderApp(<MlPanel ml={ml} />, { role: "ADMIN" });
-    expect(screen.getByText(/No prediction was fabricated/)).toBeInTheDocument();
+    expect(screen.getByText(/No recommendation was fabricated/)).toBeInTheDocument();
     expect(screen.getAllByText(/Unavailable/).length).toBe(2);
   });
 
-  it("describes priority as a deterministic policy, separate from ML", () => {
+  it("describes priority as a deterministic policy, separate from the AI recommendation", () => {
     renderApp(<PolicyPanel ml={demoMl} priorityInputs={null} />, { role: "ADMIN" });
     expect(screen.getByText("Deterministic policy")).toBeInTheDocument();
     expect(screen.getByText(/not a learned model/i)).toBeInTheDocument();
@@ -71,7 +72,7 @@ describe("triage panels keep sources distinct", () => {
 
   it("derives uncertainty warnings", () => {
     const w = uncertaintyWarnings(demoMl, { routing_enabled: false }, []);
-    expect(w).toEqual(expect.arrayContaining([expect.stringMatching(/synthetic/i), expect.stringMatching(/Low team confidence/), expect.stringMatching(/Routing is disabled/)]));
+    expect(w).toEqual(expect.arrayContaining([expect.stringMatching(/Low team agreement/), expect.stringMatching(/Routing is disabled/)]));
   });
 });
 
@@ -151,7 +152,7 @@ describe("triage workspace workflow", () => {
     });
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: /run triage/i }));
-    expect(await screen.findByText(/DEMO output/)).toBeInTheDocument();
+    expect(await screen.findByText("AI + RAG recommendation")).toBeInTheDocument();
     expect(screen.getByText("Uncertainty warnings")).toBeInTheDocument();
     const post = calls.find((c) => c.method === "POST")!;
     expect(post.body).toMatchObject({ expected_version: 1, impact: 2, urgency: 2, use_gemini: false, external_data_consent: false });

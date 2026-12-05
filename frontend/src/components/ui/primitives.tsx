@@ -1,3 +1,7 @@
+import { Slot } from "@radix-ui/react-slot";
+import * as Dialog from "@radix-ui/react-dialog";
+import { cva, type VariantProps } from "class-variance-authority";
+import { type ReactNode, useState } from "react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -97,4 +101,88 @@ export function Field({
 
 export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden className={cn("animate-pulse rounded-xl bg-slate-100", className)} />;
+}
+
+
+const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  {
+    variants: {
+      variant: {
+        default: "bg-gradient-to-r from-[#123a99] via-[#1d5fd8] to-[#38a8f5] text-white shadow-md shadow-blue-600/25 hover:brightness-110 hover:shadow-lg",
+        secondary: "bg-sky-100 text-blue-900 hover:bg-sky-200",
+        outline: "border border-blue-200 bg-white text-blue-900 hover:bg-blue-50",
+        ghost: "text-slate-600 hover:bg-blue-50",
+        danger: "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100",
+      },
+      size: { default: "h-10 px-4", sm: "h-8 px-3 text-xs", icon: "h-9 w-9" },
+    },
+    defaultVariants: { variant: "default", size: "default" },
+  },
+);
+
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
+}
+
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild, type = "button", ...props }, ref) => {
+    const Comp = asChild ? Slot : "button";
+    return <Comp ref={ref} type={asChild ? undefined : type} className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  },
+);
+Button.displayName = "Button";
+
+
+export function ConfirmDialog({
+  trigger,
+  title,
+  description,
+  confirmLabel = "Confirm",
+  onConfirm,
+  disabled,
+  tone = "default",
+  children,
+}: {
+  trigger: ReactNode;
+  title: string;
+  description: string;
+  confirmLabel?: string;
+  onConfirm: () => void | Promise<void>;
+  disabled?: boolean;
+  tone?: "default" | "danger";
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger asChild disabled={disabled}>
+        {trigger}
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-[2px]" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl">
+          <Dialog.Title className="text-base font-semibold text-slate-900">{title}</Dialog.Title>
+          <Dialog.Description className="mt-1 text-sm text-slate-600">{description}</Dialog.Description>
+          {children && <div className="mt-3">{children}</div>}
+          <div className="mt-5 flex justify-end gap-2">
+            <Dialog.Close asChild>
+              <Button variant="outline">Cancel</Button>
+            </Dialog.Close>
+            <Button
+              variant={tone === "danger" ? "danger" : "default"}
+              onClick={async () => {
+                await onConfirm();
+                setOpen(false);
+              }}
+            >
+              {confirmLabel}
+            </Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
 }

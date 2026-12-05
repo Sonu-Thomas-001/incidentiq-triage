@@ -6,8 +6,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
 import { errorMessage, PageHeader, StatusChip } from "@/components/common";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Textarea } from "@/components/ui/primitives";
+import { Button, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Textarea } from "@/components/ui/primitives";
 import { api } from "@/lib/endpoints";
 import type { IncidentDetail } from "@/lib/schemas";
 

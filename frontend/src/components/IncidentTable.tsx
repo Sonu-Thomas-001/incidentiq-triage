@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { EmptyState, PriorityChip, StatusChip, SyntheticBadge } from "@/components/common";
-import { useTeams } from "@/hooks/useTeams";
+import { EmptyState, PriorityChip, StatusChip, SyntheticBadge, useTeams } from "@/components/common";
 import type { Incident } from "@/lib/schemas";
 import { formatDate } from "@/lib/utils";
 

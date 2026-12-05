@@ -1,9 +1,10 @@
-import { AlertTriangle, Inbox, RefreshCw } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ChevronLeft, ChevronRight, Inbox, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { ApiError } from "@/lib/api";
+import { api } from "@/lib/endpoints";
 import { Status } from "@/lib/schemas";
-import { Badge, Card, Skeleton } from "./ui/primitives";
-import { Button } from "./ui/button";
+import { Badge, Button, Card, Skeleton } from "./ui/primitives";
 
 const STATUS_TONE: Record<string, "slate" | "sky" | "amber" | "violet" | "green" | "rose"> = {
   NEW: "slate",
@@ -97,4 +98,41 @@ export function CardSkeleton({ rows = 3 }: { rows?: number }) {
       ))}
     </Card>
   );
+}
+
+
+export function Pagination({
+  page,
+  pageSize,
+  total,
+  onPage,
+}: {
+  page: number;
+  pageSize: number;
+  total: number;
+  onPage: (p: number) => void;
+}) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  return (
+    <div className="flex items-center justify-between gap-2 px-1 pt-3 text-xs text-slate-500">
+      <span>
+        {total} result{total === 1 ? "" : "s"} · page {page} of {pages}
+      </span>
+      <div className="flex gap-1">
+        <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page">
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </Button>
+        <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next page">
+          <ChevronRight className="h-3.5 w-3.5" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+
+export function useTeams() {
+  const q = useQuery({ queryKey: ["teams"], queryFn: api.teams, staleTime: 5 * 60_000 });
+  const byId = new Map((q.data ?? []).map((t) => [t.id, t.name]));
+  return { ...q, teams: q.data ?? [], teamName: (id?: string | null) => (id ? (byId.get(id) ?? id.slice(0, 8)) : "—") };
 }

@@ -4,8 +4,7 @@ import { useForm } from "react-hook-form";
 import { Navigate, useLocation } from "react-router-dom";
 import { z } from "zod";
 import { errorMessage } from "@/components/common";
-import { Button } from "@/components/ui/button";
-import { Card, Field, Input } from "@/components/ui/primitives";
+import { Button, Card, Field, Input } from "@/components/ui/primitives";
 import { useAuth } from "@/lib/auth";
 import { useState } from "react";
 
@@ -41,7 +40,7 @@ export default function LoginPage() {
         <div className="relative space-y-4">
           <h2 className="text-4xl font-semibold leading-tight">Explainable triage for IT incidents.</h2>
           <p className="max-w-md text-blue-100">
-            Classify, prioritise and route with transparent models, calibrated confidence and a human-approved audit trail.
+            Classify, prioritise and route with retrieval of similar past tickets, Gemini reasoning and a human-approved audit trail.
           </p>
         </div>
         <p className="relative text-xs text-blue-100">IIT Guwahati · DA377 · academic demonstration</p>
@@ -54,7 +53,7 @@ export default function LoginPage() {
           </span>
           <div>
             <h1 className="text-lg font-semibold">IncidentIQ-Triage</h1>
-            <p className="text-xs text-slate-500">Explainable ML incident triage · academic demo</p>
+            <p className="text-xs text-slate-500">AI + RAG incident triage · academic demo</p>
           </div>
         </div>
         <form

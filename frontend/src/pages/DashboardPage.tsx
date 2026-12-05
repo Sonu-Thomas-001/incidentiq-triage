@@ -85,7 +85,7 @@ export default function DashboardPage() {
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
-        <ChartCard title="Calibrated-confidence distribution" empty={o.confidence_histogram.length === 0 ? "No prediction with a calibrated confidence has been recorded yet." : undefined}>
+        <ChartCard title="Retrieval-agreement distribution" empty={o.confidence_histogram.length === 0 ? "No prediction with a retrieval-agreement confidence has been recorded yet." : undefined}>
           <ResponsiveContainer>
             <BarChart data={o.confidence_histogram}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />

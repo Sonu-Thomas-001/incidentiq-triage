@@ -96,4 +96,8 @@ export const api = {
     request("/integrations/servicenow/import", { method: "POST", body: { sys_id }, schema: looseRecord }),
   snImportGroups: () =>
     request("/integrations/servicenow/assignment-groups/import", { method: "POST", body: {}, schema: looseRecord }),
+  ragStatus: () => request("/integrations/servicenow/rag", { schema: looseRecord }),
+  ragIndex: () => request("/integrations/servicenow/rag/index", { method: "POST", body: {}, schema: looseRecord }),
+  autopilotStatus: () => request("/integrations/servicenow/autopilot", { schema: looseRecord }),
+  autopilotRun: () => request("/integrations/servicenow/autopilot/run", { method: "POST", body: {}, schema: looseRecord }),
 };

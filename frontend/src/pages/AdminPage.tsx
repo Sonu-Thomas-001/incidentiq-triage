@@ -1,10 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { CardSkeleton, ErrorState, errorMessage, PageHeader } from "@/components/common";
-import { Button } from "@/components/ui/button";
-import { Badge, Card, CardContent, CardHeader, CardTitle, Input } from "@/components/ui/primitives";
-import { useTeams } from "@/hooks/useTeams";
+import { CardSkeleton, errorMessage, ErrorState, PageHeader, useTeams } from "@/components/common";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input } from "@/components/ui/primitives";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/endpoints";
 import { ApiError } from "@/lib/api";

@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { AuditTimeline } from "@/components/AuditTimeline";
 import { PageHeader } from "@/components/common";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/primitives";
 
 export default function AuditPage() {
   const { id = "" } = useParams();

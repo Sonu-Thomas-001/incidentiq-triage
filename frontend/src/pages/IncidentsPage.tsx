@@ -2,12 +2,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CardSkeleton, ErrorState, PageHeader } from "@/components/common";
+import { CardSkeleton, ErrorState, PageHeader, Pagination, useTeams } from "@/components/common";
 import { IncidentTable } from "@/components/IncidentTable";
-import { Pagination } from "@/components/Pagination";
-import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/primitives";
-import { useTeams } from "@/hooks/useTeams";
+import { Button, Input, Select } from "@/components/ui/primitives";
 import { api } from "@/lib/endpoints";
 import { PRIORITIES, STATUSES } from "@/lib/schemas";
 

@@ -1,13 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { CardSkeleton, ErrorState, errorMessage, PageHeader } from "@/components/common";
+import { CardSkeleton, errorMessage, ErrorState, PageHeader, Pagination, useTeams } from "@/components/common";
 import { IncidentTable } from "@/components/IncidentTable";
-import { Pagination } from "@/components/Pagination";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Select, Textarea } from "@/components/ui/primitives";
-import { useTeams } from "@/hooks/useTeams";
+import { Button, ConfirmDialog, Select, Textarea } from "@/components/ui/primitives";
 import { ANALYST_ADMIN, useAuth } from "@/lib/auth";
 import { api } from "@/lib/endpoints";
 import { STATUSES, type Incident } from "@/lib/schemas";

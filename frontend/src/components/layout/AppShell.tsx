@@ -1,8 +1,7 @@
 import { BarChart3, ClipboardList, Cloud, FilePlus2, LayoutDashboard, ListChecks, LogOut, Menu, Settings, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { Badge } from "@/components/ui/primitives";
-import { Button } from "@/components/ui/button";
+import { Badge, Button } from "@/components/ui/primitives";
 import { ANALYST_ADMIN, STAFF, useAuth } from "@/lib/auth";
 import type { Role } from "@/lib/schemas";
 import { cn } from "@/lib/utils";

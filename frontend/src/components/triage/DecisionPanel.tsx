@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Gavel } from "lucide-react";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, Field, Select, Textarea } from "@/components/ui/primitives";
+import { Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, Field, Select, Textarea } from "@/components/ui/primitives";
 import { PRIORITIES, type Status, type Team } from "@/lib/schemas";
 
 export interface DecisionInput {

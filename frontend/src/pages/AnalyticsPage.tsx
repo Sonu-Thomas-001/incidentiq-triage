@@ -197,7 +197,7 @@ export default function AnalyticsPage() {
       <PageHeader title="Analytics" subtitle="Measured offline results on held-out test splits. Nothing here is computed in the browser." />
       <p className="mb-4 text-xs text-slate-500">{evals.data.message}</p>
       {!active ? (
-        <EmptyState title="No evaluation results available" hint="Run the ML pipeline (ml/) to generate result files." />
+        <EmptyState title="No evaluation results available" hint="Run python -m app.scripts.rag_eval in backend/ to generate result files." />
       ) : (
         <>
           <div className="mb-4 max-w-md">

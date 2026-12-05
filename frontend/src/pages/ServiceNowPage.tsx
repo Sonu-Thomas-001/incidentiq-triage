@@ -3,10 +3,8 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { CardSkeleton, EmptyState, ErrorState, errorMessage, PageHeader } from "@/components/common";
-import { Pagination } from "@/components/Pagination";
-import { Button } from "@/components/ui/button";
-import { Badge, Card, CardContent, CardHeader, CardTitle, Input, Select } from "@/components/ui/primitives";
+import { CardSkeleton, EmptyState, errorMessage, ErrorState, PageHeader, Pagination } from "@/components/common";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from "@/components/ui/primitives";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/endpoints";
@@ -59,11 +57,82 @@ export default function ServiceNowPage() {
   });
   const { hasRole } = useAuth();
 
+  const rag = useQuery({ queryKey: ["rag-status"], queryFn: api.ragStatus, retry: false });
+  const autopilot = useQuery({ queryKey: ["autopilot-status"], queryFn: api.autopilotStatus, retry: false });
+  const reindex = useMutation({
+    mutationFn: api.ragIndex,
+    onSuccess: (r) => {
+      toast.success(`Indexed ${String(r.indexed)} assigned incidents`);
+      qc.invalidateQueries({ queryKey: ["rag-status"] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const runAutopilot = useMutation({
+    mutationFn: api.autopilotRun,
+    onSuccess: () => {
+      toast.success("Autopilot cycle finished");
+      qc.invalidateQueries({ queryKey: ["autopilot-status"] });
+      qc.invalidateQueries({ queryKey: ["incidents"] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
   const h = health.data ?? {};
+  const r = rag.data ?? {};
+  const a = autopilot.data ?? {};
 
   return (
     <>
       <PageHeader title="ServiceNow" subtitle="Read-only view of your developer instance. Import never writes back; sync needs a preview and explicit approval." />
+
+      <div className="mb-6 grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Retrieval index (Chroma)</CardTitle>
+            {rag.data && <Badge tone={r.ready ? "green" : "amber"}>{r.ready ? "ready" : "not ready"}</Badge>}
+          </CardHeader>
+          <CardContent className="space-y-3 text-xs">
+            {rag.isPending ? <CardSkeleton rows={1} /> : rag.isError ? <ErrorState error={rag.error} onRetry={() => rag.refetch()} /> : (
+              <>
+                <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                  <div><dt className="text-slate-400">Indexed incidents</dt><dd>{String(r.index_size)} (min {String(r.min_index_size)})</dd></div>
+                  <div><dt className="text-slate-400">Embedding model</dt><dd className="font-mono">{String(r.embedding_model)}</dd></div>
+                  <div><dt className="text-slate-400">Decision model</dt><dd className="font-mono">{String(r.decision_model)}</dd></div>
+                  <div><dt className="text-slate-400">Gemini</dt><dd>{r.gemini_enabled ? "enabled" : "disabled (GEMINI_ENABLED=false)"}</dd></div>
+                </dl>
+                {hasRole("ADMIN") && (
+                  <Button size="sm" variant="outline" disabled={reindex.isPending} onClick={() => reindex.mutate()}>
+                    {reindex.isPending ? "Indexing…" : "Rebuild index from ServiceNow"}
+                  </Button>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Autopilot</CardTitle>
+            {autopilot.data && <Badge tone={a.enabled ? "green" : "slate"}>{a.enabled ? "polling" : "off"}</Badge>}
+          </CardHeader>
+          <CardContent className="space-y-3 text-xs">
+            {autopilot.isPending ? <CardSkeleton rows={1} /> : autopilot.isError ? <ErrorState error={autopilot.error} onRetry={() => autopilot.refetch()} /> : (
+              <>
+                <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                  <div><dt className="text-slate-400">Interval</dt><dd>{String(a.interval_seconds)} s</dd></div>
+                  <div><dt className="text-slate-400">Auto-assign locally</dt><dd>{a.auto_assign && a.routing_enabled ? "on" : "off"}</dd></div>
+                  <div><dt className="text-slate-400">Last run</dt><dd>{String(a.last_run_at ?? "never")}</dd></div>
+                  <div><dt className="text-slate-400">Last result</dt><dd>{a.last_result ? JSON.stringify(a.last_result) : "—"}</dd></div>
+                </dl>
+                {hasRole("ADMIN") && (
+                  <Button size="sm" variant="outline" disabled={runAutopilot.isPending} onClick={() => runAutopilot.mutate()}>
+                    {runAutopilot.isPending ? "Running…" : "Run one cycle now"}
+                  </Button>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       <Card className="mb-6">
         <CardHeader>
