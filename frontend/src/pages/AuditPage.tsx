@@ -8,6 +8,7 @@ export default function AuditPage() {
   return (
     <>
       <PageHeader
+        eyebrow="GOVERNANCE / AUDIT TRAIL"
         title="Audit Timeline"
         subtitle={`Incident ${id.slice(0, 8)} — creation, predictions, approvals, overrides and sync events.`}
         actions={

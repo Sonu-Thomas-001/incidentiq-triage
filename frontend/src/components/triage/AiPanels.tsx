@@ -22,7 +22,7 @@ function Panel({
   tone: "sky" | "teal" | "violet";
   children: ReactNode;
 }) {
-  const border = { sky: "border-t-blue-500", teal: "border-t-teal-400", violet: "border-t-violet-400" }[tone];
+  const border = { sky: "border-t-[#6487b5]", teal: "border-t-[#4caa83]", violet: "border-t-[#8c79c4]" }[tone];
   return (
     <Card className={`border-t-4 ${border}`}>
       <CardHeader>
@@ -58,7 +58,7 @@ function SimilarIncidents({ items }: { items: unknown }) {
       {rows.map((r, i) => {
         const sim = numv(r.similarity);
         return (
-          <li key={i} className="rounded-lg bg-slate-50 px-2 py-1 text-xs">
+          <li key={i} className="rounded-lg border border-[#e9efec] bg-[#f8faf9] px-2.5 py-2 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono">{str(r.number) ?? "—"}</span>
               <span className="text-slate-600">
@@ -86,7 +86,7 @@ function TaskOutput({ label, out }: { label: string; out: Rec | null }) {
   const conf = numv(out.confidence);
   const decidedBy = str(out.decided_by);
   return (
-    <div className="space-y-2 rounded-xl bg-sky-50/60 p-3">
+    <div className="space-y-2 rounded-xl border border-[#e2ece7] bg-[#f7faf8] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-xs font-medium text-slate-500">{label}</p>
@@ -117,7 +117,7 @@ export function MlPanel({ ml }: { ml: Rec | null }) {
   const outputs = asRec(ml?.outputs);
   return (
     <Panel
-      icon={<Brain className="h-4 w-4 text-sky-600" aria-hidden />}
+      icon={<Brain className="h-4 w-4 text-[#527ba4]" aria-hidden />}
       title="AI + RAG recommendation"
       tone="sky"
       badge={<Badge tone="sky">{str(ml?.status) ?? "UNKNOWN"}</Badge>}

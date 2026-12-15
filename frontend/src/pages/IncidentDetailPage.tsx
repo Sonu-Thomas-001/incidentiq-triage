@@ -114,6 +114,7 @@ export default function IncidentDetailPage() {
   return (
     <>
       <PageHeader
+        eyebrow="OPERATIONS / TRIAGE WORKSPACE"
         title="AI Triage Workspace"
         subtitle={`Incident ${inc.id.slice(0, 8)} · version ${inc.version}`}
         actions={

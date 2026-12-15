@@ -49,7 +49,7 @@ export default function AdminPage() {
 
   return (
     <>
-      <PageHeader title="Admin Settings" subtitle="Read-only view of server configuration. Secrets are never sent to the browser." />
+      <PageHeader eyebrow="SYSTEM / CONFIGURATION" title="Admin Settings" subtitle="Read-only view of server configuration. Secrets are never sent to the browser." />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Routing thresholds</CardTitle><Badge tone={routing.enabled ? "green" : "amber"}>{routing.enabled ? "enabled" : "disabled"}</Badge></CardHeader>

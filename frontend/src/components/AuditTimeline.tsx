@@ -34,12 +34,12 @@ export function AuditTimeline({ incidentId }: { incidentId: string }) {
         ) : q.data.items.length === 0 ? (
           <EmptyState title="No audit events yet" />
         ) : (
-          <ol className="relative space-y-4 border-l border-slate-200 pl-5" aria-label="Audit events">
+          <ol className="relative space-y-5 border-l border-[#dfe8e3] pl-5" aria-label="Audit events">
             {q.data.items.map((e) => {
               const reason = e.details && typeof e.details.reason === "string" ? e.details.reason : null;
               return (
                 <li key={e.id} className="relative">
-                  <span className="absolute -left-[26px] top-1 h-3 w-3 rounded-full border-2 border-white bg-sky-300 shadow" aria-hidden />
+                  <span className="absolute -left-[26px] top-1 h-3 w-3 rounded-full border-2 border-white bg-[#5ea985] shadow-[0_0_0_3px_#e8f4ed]" aria-hidden />
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={tone(e.event_type)}>{e.event_type.replace(/_/g, " ")}</Badge>
                     {e.from_status && e.to_status && (

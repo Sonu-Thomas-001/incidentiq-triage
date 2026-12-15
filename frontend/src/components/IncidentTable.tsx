@@ -18,37 +18,37 @@ export function IncidentTable({
   const { teamName } = useTeams();
   if (items.length === 0) return <EmptyState title="No incidents match" hint={emptyHint} />;
   return (
-    <div className="overflow-x-auto rounded-2xl border border-blue-100 bg-white shadow-[0_4px_20px_rgba(18,58,153,0.07)]">
-      <table className="w-full min-w-[720px] text-left text-sm">
+    <div className="overflow-x-auto rounded-2xl border border-[#e1e9e5] bg-white shadow-[0_2px_8px_rgba(24,43,39,0.035)]">
+      <table className="w-full min-w-[760px] text-left text-sm">
         <caption className="sr-only">Incidents</caption>
-        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+        <thead className="text-[9px] uppercase tracking-[0.13em]">
           <tr>
-            <th scope="col" className="px-4 py-3">Incident</th>
-            <th scope="col" className="px-4 py-3">Status</th>
-            <th scope="col" className="px-4 py-3">Category</th>
-            <th scope="col" className="px-4 py-3">Priority</th>
-            <th scope="col" className="px-4 py-3">Source</th>
-            {teamByIncident && <th scope="col" className="px-4 py-3">Team</th>}
-            <th scope="col" className="px-4 py-3">Created</th>
-            {actions && <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>}
+            <th scope="col" className="px-4 py-3.5">Incident</th>
+            <th scope="col" className="px-4 py-3.5">Status</th>
+            <th scope="col" className="px-4 py-3.5">Category</th>
+            <th scope="col" className="px-4 py-3.5">Priority</th>
+            <th scope="col" className="px-4 py-3.5">Source</th>
+            {teamByIncident && <th scope="col" className="px-4 py-3.5">Team</th>}
+            <th scope="col" className="px-4 py-3.5">Created</th>
+            {actions && <th scope="col" className="px-4 py-3.5"><span className="sr-only">Actions</span></th>}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-50">
+        <tbody className="divide-y divide-[#edf1ef]">
           {items.map((i) => (
-            <tr key={i.id} className="hover:bg-sky-50/40">
-              <td className="max-w-xs px-4 py-3">
-                <Link to={`/incidents/${i.id}`} className="font-medium text-slate-900 hover:text-sky-700">
+            <tr key={i.id} className="transition-colors hover:bg-[#f8fbf9]">
+              <td className="max-w-sm px-4 py-3.5">
+                <Link to={`/incidents/${i.id}`} className="line-clamp-1 font-semibold text-[#2c3b37] hover:text-[#21805f]">
                   {i.title}
                 </Link>
-                <p className="font-mono text-[11px] text-slate-400">{i.id.slice(0, 8)}</p>
+                <p className="mt-1 font-mono text-[10px] text-[#9ba7a3]">ID · {i.id.slice(0, 8)}</p>
               </td>
-              <td className="px-4 py-3"><StatusChip status={i.status} /></td>
-              <td className="px-4 py-3 text-slate-600">{i.approved_category ?? "—"}</td>
-              <td className="px-4 py-3"><PriorityChip priority={i.approved_priority} /></td>
-              <td className="px-4 py-3">{i.is_synthetic ? <SyntheticBadge /> : <span className="text-xs text-slate-500">Local</span>}</td>
-              {teamByIncident && <td className="px-4 py-3 text-slate-600">{teamName(teamByIncident[i.id])}</td>}
-              <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{formatDate(i.created_at)}</td>
-              {actions && <td className="px-4 py-3 text-right">{actions(i)}</td>}
+              <td className="px-4 py-3.5"><StatusChip status={i.status} /></td>
+              <td className="px-4 py-3.5 text-xs font-medium text-[#687671]">{i.approved_category ?? "—"}</td>
+              <td className="px-4 py-3.5"><PriorityChip priority={i.approved_priority} /></td>
+              <td className="px-4 py-3.5">{i.is_synthetic ? <SyntheticBadge /> : <span className="inline-flex items-center gap-1.5 text-[11px] text-[#74817d]"><span className="h-1.5 w-1.5 rounded-full bg-[#69a98a]" />Local</span>}</td>
+              {teamByIncident && <td className="px-4 py-3.5 text-xs text-[#687671]">{teamName(teamByIncident[i.id])}</td>}
+              <td className="whitespace-nowrap px-4 py-3.5 text-[11px] text-[#7d8985]">{formatDate(i.created_at)}</td>
+              {actions && <td className="px-4 py-3.5 text-right">{actions(i)}</td>}
             </tr>
           ))}
         </tbody>

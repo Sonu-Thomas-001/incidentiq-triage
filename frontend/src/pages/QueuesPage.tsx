@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { CardSkeleton, errorMessage, ErrorState, PageHeader, Pagination, useTeams } from "@/components/common";
 import { IncidentTable } from "@/components/IncidentTable";
-import { Button, ConfirmDialog, Select, Textarea } from "@/components/ui/primitives";
+import { Button, Card, CardContent, ConfirmDialog, Select, Textarea } from "@/components/ui/primitives";
 import { ANALYST_ADMIN, useAuth } from "@/lib/auth";
 import { api } from "@/lib/endpoints";
 import { STATUSES, type Incident } from "@/lib/schemas";
@@ -89,16 +89,24 @@ export default function QueuesPage() {
 
   return (
     <>
-      <PageHeader title="Team Queues" subtitle={`Incidents currently assigned to ${teamName(teamId)}.`} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Select aria-label="Team" value={teamId} onChange={(e) => { setSelected(e.target.value); setPage(1); }}>
-          {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </Select>
-        <Select aria-label="Filter by status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-          <option value="">All statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-        </Select>
-      </div>
+      <PageHeader eyebrow="OPERATIONS / TEAM QUEUES" title="Team Queues" subtitle={`Incidents currently assigned to ${teamName(teamId)}.`} />
+      <Card className="mb-5">
+        <CardContent className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">
+          <label className="space-y-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#82918c]">Team queue</span>
+            <Select aria-label="Team" value={teamId} onChange={(e) => { setSelected(e.target.value); setPage(1); }}>
+              {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </Select>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#82918c]">Incident status</span>
+            <Select aria-label="Filter by status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+              <option value="">Every status</option>
+              {STATUSES.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
+            </Select>
+          </label>
+        </CardContent>
+      </Card>
       {!teamId || query.isPending ? (
         <CardSkeleton rows={5} />
       ) : query.isError ? (

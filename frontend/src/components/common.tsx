@@ -16,7 +16,7 @@ const STATUS_TONE: Record<string, "slate" | "sky" | "amber" | "violet" | "green"
 };
 
 export function StatusChip({ status }: { status: Status | string }) {
-  return <Badge tone={STATUS_TONE[status] ?? "slate"}>{status.replace("_", " ")}</Badge>;
+  return <Badge tone={STATUS_TONE[status] ?? "slate"}>{status.replaceAll("_", " ")}</Badge>;
 }
 
 export function PriorityChip({ priority }: { priority?: string | null }) {
@@ -33,25 +33,27 @@ export function SyntheticBadge() {
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, eyebrow = "INCIDENTIQ / OPERATIONS" }: { title: string; subtitle?: string; actions?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="relative mb-6 flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0b2a6f] via-[#1d5fd8] to-[#5bb8f7] px-6 py-5 shadow-lg shadow-blue-700/20">
-      <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15 blur-2xl" />
-      <div className="relative">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-blue-100">{subtitle}</p>}
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#82918c]">{eyebrow}</p>
+        <h1 className="text-2xl font-semibold tracking-[-0.04em] text-[#172321] sm:text-[30px]">{title}</h1>
+        {subtitle && <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#74817d]">{subtitle}</p>}
       </div>
-      <div className="relative">{actions}</div>
+      {actions && <div className="shrink-0">{actions}</div>}
     </div>
   );
 }
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-white/60 px-6 py-10 text-center">
-      <Inbox className="h-8 w-8 text-blue-300" aria-hidden />
-      <p className="text-sm font-medium text-slate-700">{title}</p>
-      {hint && <p className="max-w-md text-xs text-slate-500">{hint}</p>}
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#d8e2de] bg-[#fbfcfb] px-6 py-12 text-center">
+      <span className="mb-1 grid h-12 w-12 place-items-center rounded-2xl bg-[#e8f5ef] text-[#38836d]">
+        <Inbox className="h-5 w-5" aria-hidden />
+      </span>
+      <p className="text-sm font-semibold text-[#33423e]">{title}</p>
+      {hint && <p className="max-w-md text-xs leading-5 text-[#84918d]">{hint}</p>}
     </div>
   );
 }
@@ -66,11 +68,11 @@ export function errorMessage(error: unknown): string {
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-100 bg-rose-50/70 p-4 text-sm text-rose-800">
+    <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-200/80 bg-rose-50 p-4 text-sm text-rose-800">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <div className="flex-1">
         <p className="font-medium">Could not load data</p>
-        <p className="text-xs">{errorMessage(error)}</p>
+        <p className="mt-1 text-xs leading-5">{errorMessage(error)}</p>
       </div>
       {onRetry && (
         <Button size="sm" variant="outline" onClick={onRetry}>
@@ -83,7 +85,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 export function UnavailableNote({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-amber-200 bg-amber-50/60 px-3 py-2 text-xs text-amber-800">
+    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
       <strong>Unavailable:</strong> {children}
     </div>
   );
@@ -114,7 +116,7 @@ export function Pagination({
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return (
-    <div className="flex items-center justify-between gap-2 px-1 pt-3 text-xs text-slate-500">
+    <div className="flex items-center justify-between gap-2 px-1 pt-4 text-xs text-[#7a8884]">
       <span>
         {total} result{total === 1 ? "" : "s"} · page {page} of {pages}
       </span>

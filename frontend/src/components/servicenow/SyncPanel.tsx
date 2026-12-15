@@ -87,7 +87,7 @@ export function SyncPanel({ incidentId, number, hasAssignment }: { incidentId: s
         </Button>
 
         {preview && (
-          <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/60 p-3" aria-label="Sync preview">
+          <div className="space-y-3 rounded-xl border border-[#d6e8df] bg-[#f3faf6] p-3" aria-label="Sync preview">
             <dl className="grid grid-cols-[110px_1fr] gap-y-1 text-xs">
               <dt className="text-slate-500">Instance</dt><dd className="font-mono">{host}</dd>
               <dt className="text-slate-500">Incident</dt><dd className="font-mono">{String(preview.external_number ?? "—")}</dd>

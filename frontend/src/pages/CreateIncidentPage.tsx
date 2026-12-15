@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -65,21 +65,31 @@ export default function CreateIncidentPage() {
 
   return (
     <>
-      <PageHeader title="Create Incident" subtitle="The original text is stored immutably; triage recommendations are kept separate." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <PageHeader eyebrow="OPERATIONS / INTAKE" title="Create Incident" subtitle="The original text is stored immutably; triage recommendations are kept separate." />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card>
+          <CardHeader className="items-center border-b border-[#edf1ef] pb-4">
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#e7f6ef] text-[#277c63]"><FileText className="h-[18px] w-[18px]" aria-hidden /></span>
+              <div>
+                <CardTitle>Incident details</CardTitle>
+                <p className="mt-1 text-[11px] text-[#84918d]">Capture the issue as reported.</p>
+              </div>
+            </div>
+            <span className="text-[10px] font-medium text-[#95a09c]">Required fields marked by validation</span>
+          </CardHeader>
           <CardContent>
             <form
               noValidate
-              className="space-y-4 pt-2"
+              className="space-y-5 pt-1"
               onSubmit={handleSubmit((v) => create.mutate(v))}
               aria-label="Create incident form"
             >
               <Field label="Short description" htmlFor="title" error={errors.title?.message}>
                 <Input id="title" {...register("title")} />
               </Field>
-              <Field label="Detailed description" htmlFor="description" error={errors.description?.message}>
-                <Textarea id="description" rows={6} {...register("description")} />
+              <Field label="Detailed description" htmlFor="description" hint="Include symptoms, when it started, and who or what is affected." error={errors.description?.message}>
+                <Textarea id="description" rows={7} placeholder="Describe what happened and what you have already tried…" {...register("description")} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field label="Service" htmlFor="service" hint="Optional" error={errors.service?.message}>
@@ -104,11 +114,14 @@ export default function CreateIncidentPage() {
                   <Input id="affected_users" {...register("affected_users")} />
                 </Field>
               </div>
-              <p className="text-xs text-slate-500">
+              <div className="flex gap-2 rounded-xl border border-[#e5ebe8] bg-[#f7faf8] p-3 text-xs leading-5 text-[#6e7c77]">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#528a73]" aria-hidden />
+                <p>
                 Service, location and affected users are appended to the description (the API has no separate fields).
                 Impact and urgency are used by the priority policy at triage time.
-              </p>
-              <div className="flex gap-2">
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 border-t border-[#edf1ef] pt-4">
                 <Button type="submit" disabled={create.isPending}>
                   {create.isPending ? "Creating…" : "Create incident"}
                 </Button>
@@ -120,29 +133,43 @@ export default function CreateIncidentPage() {
           </CardContent>
         </Card>
 
-        <Card aria-live="polite">
-          <CardHeader>
-            <CardTitle>Created incident</CardTitle>
+        <Card className="xl:sticky xl:top-24" aria-live="polite">
+          <CardHeader className="items-center">
+            <div>
+              <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[#91a09c]">NEXT STEP</p>
+              <CardTitle>Review and triage</CardTitle>
+            </div>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f0edfb] text-[#7566a5]"><ArrowRight className="h-4 w-4" aria-hidden /></span>
           </CardHeader>
           <CardContent>
             {created ? (
               <div className="space-y-3 text-sm">
-                <p className="flex items-center gap-2 font-medium text-emerald-700">
+                <p className="flex items-center gap-2 font-semibold text-[#27805f]">
                   <CheckCircle2 className="h-4 w-4" aria-hidden /> Saved
                 </p>
-                <p className="font-medium">{created.title}</p>
+                <p className="font-semibold leading-5 text-[#293a35]">{created.title}</p>
                 <div className="flex items-center gap-2">
                   <StatusChip status={created.status} />
                   <span className="font-mono text-xs text-slate-400">{created.id.slice(0, 8)}</span>
                 </div>
-                <Button asChild className="w-full">
+                <Button asChild className="w-full justify-between">
                   <Link to={`/incidents/${created.id}?impact=${vals?.impact ?? ""}&urgency=${vals?.urgency ?? ""}`}>
-                    Open triage workspace
+                    Open triage workspace <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </Button>
               </div>
             ) : (
-              <p className="text-sm text-slate-500">Submit the form to see the created incident and start triage.</p>
+              <div className="space-y-4">
+                <p className="text-xs leading-5 text-[#75827e]">After saving, you can review the incident, run the recommendation workflow, and record an analyst decision.</p>
+                <ol className="space-y-3">
+                  {["Incident saved as reported", "Recommendation and evidence reviewed", "Assignment approved by an analyst"].map((step, index) => (
+                    <li key={step} className="flex items-center gap-2.5">
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-[#f0f4f2] text-[10px] font-bold text-[#75827e]">{index + 1}</span>
+                      <span className="text-[11px] text-[#71807b]">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             )}
           </CardContent>
         </Card>

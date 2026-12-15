@@ -83,7 +83,7 @@ export default function ServiceNowPage() {
 
   return (
     <>
-      <PageHeader title="ServiceNow" subtitle="Read-only view of your developer instance. Import never writes back; sync needs a preview and explicit approval." />
+      <PageHeader eyebrow="INTEGRATIONS / SERVICENOW" title="ServiceNow" subtitle="Read-only view of your developer instance. Import never writes back; sync needs a preview and explicit approval." />
 
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <Card>
@@ -172,7 +172,7 @@ export default function ServiceNowPage() {
                 <EmptyState title="No remote incidents match" hint="Change the filters or create a record in your ServiceNow instance." />
               ) : (
                 <>
-                  <div className="overflow-x-auto rounded-2xl border border-blue-100">
+                  <div className="overflow-x-auto rounded-2xl border border-[#e1e9e5]">
                     <table className="w-full text-left text-sm">
                       <thead className="text-xs uppercase tracking-wide">
                         <tr><th className="px-3 py-2">Number</th><th className="px-3 py-2">Short description</th><th className="px-3 py-2">State</th><th className="px-3 py-2">Impact / urgency</th><th className="px-3 py-2" /></tr>
@@ -182,7 +182,7 @@ export default function ServiceNowPage() {
                           const sys = String(r.sys_id);
                           const local = imported[sys];
                           return (
-                            <tr key={sys} className="border-t border-blue-50">
+                            <tr key={sys} className="border-t border-[#edf1ef] hover:bg-[#f8fbf9]">
                               <td className="px-3 py-2 font-mono text-xs">{String(r.number ?? "—")}</td>
                               <td className="max-w-md px-3 py-2">{String(r.title)}</td>
                               <td className="px-3 py-2"><Badge tone={r.importable ? "sky" : "slate"}>{String(r.state_label)}</Badge></td>
@@ -220,9 +220,9 @@ export default function ServiceNowPage() {
               {groups.isPending ? <CardSkeleton rows={2} /> : groups.isError ? <ErrorState error={groups.error} /> : (
                 <ul className="space-y-2">
                   {groups.data.items.map((g) => (
-                    <li key={String(g.sys_id)} className="rounded-xl bg-blue-50/60 px-3 py-2">
-                      <p className="font-medium text-slate-800">{String(g.name)}</p>
-                      <p className="break-all font-mono text-[11px] text-slate-500">{String(g.sys_id)}</p>
+                    <li key={String(g.sys_id)} className="rounded-xl border border-[#e7eeea] bg-[#f7faf8] px-3 py-2.5">
+                      <p className="font-semibold text-[#33423e]">{String(g.name)}</p>
+                      <p className="mt-1 break-all font-mono text-[10px] text-[#84918d]">{String(g.sys_id)}</p>
                     </li>
                   ))}
                 </ul>

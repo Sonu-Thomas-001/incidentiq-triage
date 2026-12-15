@@ -70,7 +70,7 @@ export function DecisionPanel({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Gavel className="h-4 w-4 text-sky-600" aria-hidden /> Analyst decision
+          <Gavel className="h-4 w-4 text-[#38836d]" aria-hidden /> Analyst decision
         </CardTitle>
       </CardHeader>
       <CardContent>
